@@ -1,3 +1,4 @@
+
 let POSTS = [];
 
 function build_post_element(post) {
@@ -10,6 +11,11 @@ function build_post_element(post) {
     .replace(/>/g, "&gt;")
     .replace(/\n/g, "<br>");
 
+  
+  const media_html = post.image 
+    ? `<div class="post-media" onclick="open_lightbox('${post.image}')"><img src="${post.image}" alt="media"></div>` 
+    : "";
+
   el.innerHTML = `
     <img class="post-avatar" src="${post.avatar}" alt="avatar">
     <div class="post-body">
@@ -21,6 +27,7 @@ function build_post_element(post) {
         <span class="post-time">${post.time}</span>
       </div>
       <p class="post-text">${safe_text}</p>
+      ${media_html}
       <div class="post-actions">
         <span><i class="fa-regular fa-comment"></i> ${post.replies}</span>
         <span><i class="fa-solid fa-retweet"></i> ${post.reposts}</span>
@@ -49,17 +56,34 @@ function handle_compose() {
     name: "alaska ★彡",
     handle: "@alaskariley",
     avatar: "/lasker.jpg",
-    time: "now",
-    text: text,
-    replies: "0",
-    reposts: "0",
-    likes: "0",
-    views: "0",
+    time: "Pinned",
+    text: "im so funny lol",
+    replies: "395",
+    reposts: "782",
+    likes: "3.1K",
+    views: "72K",
     verified: true,
+    image: "/banner.jpg?v=0.01"
   });
 
   input.value = "";
   render_feed();
+}
+
+// Lightbox logic
+function open_lightbox(src) {
+  const lb = document.getElementById("lightbox");
+  const img = document.getElementById("lightbox-img");
+  if (lb && img) {
+    img.src = src;
+    lb.classList.add("active");
+  }
+}
+
+function close_lightbox(e) {
+  if (e.target.id === "lightbox" || e.target.classList.contains("lightbox-close")) {
+    document.getElementById("lightbox").classList.remove("active");
+  }
 }
 
 // Compose guard
@@ -72,7 +96,7 @@ if (compose_submit && compose_input) {
   });
 }
 
-// Follow Button Toggle
+
 const follow_btn = document.getElementById("follow-btn");
 if (follow_btn) {
   follow_btn.addEventListener("click", () => {
@@ -94,6 +118,22 @@ if (follow_btn) {
 load_tweets()
   .then((posts) => {
     POSTS = posts;
+    
+    
+    POSTS.unshift({
+      name: "alaska ★彡",
+      handle: "@alaskariley",
+      avatar: "/lasker.jpg",
+      time: "Pinned",
+      text: "the view from here.",
+      replies: "42",
+      reposts: "108",
+      likes: "3.1K",
+      views: "45K",
+      verified: true,
+      image: "/banner.jpg"
+    });
+
     render_feed();
   })
   .catch((err) => {
@@ -101,11 +141,11 @@ load_tweets()
     const container = document.getElementById("feed-container");
     if (container) {
       container.innerHTML =
-        '<p style="padding:16px;color:#71767b">could not load tweets.txt — check the path and that you\'re not opening index.html via file:// (fetch is blocked there).</p>';
+        '<p style="padding:16px;color:#71767b">could not load tweets.txt — check the path.</p>';
     }
   });
 
-// Sidebar nav (no-op placeholder for single-page setup)
+// Sidebar nav
 document.querySelectorAll(".nav-links li").forEach((li) => {
   const label = li.querySelector("span")?.textContent?.trim();
   if (label === "Home" || label === "Profile") {
